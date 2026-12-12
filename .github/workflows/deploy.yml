@@ -45,6 +45,8 @@ jobs:
           PY
       - name: Prepare Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
   deploy:
     needs: validate
     environment:
