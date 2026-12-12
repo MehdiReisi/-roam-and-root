@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+
+Sitemap: https://mehdireisi.github.io/-roam-and-root/sitemap.xml
