@@ -1,0 +1,78 @@
+name: Roam & Root — Validate and Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: roam-root-pages
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: |
+          for f in *.js; do
+            echo "Checking $f"
+            node --check "$f"
+          done
+      - name: Check local HTML assets
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, sys
+          root = Path(".")
+          errors = []
+          for page in root.glob("*.html"):
+              text = page.read_text(encoding="utf-8")
+              for attr in ("src", "href"):
+                  for value in re.findall(rf'{attr}=["\']([^"\']+)["\']', text):
+                      if value.startswith(("http://", "https://", "mailto:", "tel:", "#", "javascript:")):
+                          continue
+                      target = value.split("#", 1)[0].split("?", 1)[0]
+                      if target and not (root / target).exists():
+                          errors.append(f"{page}: missing {attr}={value}")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("All local HTML assets exist.")
+          PY
+      - name: Prepare Pages
+        uses: actions/configure-pages@v5
+  deploy:
+    needs: validate
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+  backup:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Create full source archive
+        run: |
+          git archive --format=zip --output=roam-and-root-source-${{ github.sha }}.zip HEAD
+      - name: Store recoverable source snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: roam-and-root-source-${{ github.sha }}
+          path: roam-and-root-source-${{ github.sha }}.zip
+          retention-days: 90
