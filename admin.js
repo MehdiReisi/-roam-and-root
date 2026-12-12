@@ -1,7 +1,7 @@
 (()=> {
  const $=(s,r=document)=>r.querySelector(s),cfg=window.ROAM_ROOT_CONFIG||{};
  const client=window.supabase?.createClient&&cfg.supabaseUrl&&cfg.supabaseKey?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey):null;
- let mode="none",user=null,profile=null,tours=[],bookings=[],images=[],settings=null,users=[];
+ let mode="none",user=null,profile=null,tours=[],bookings=[],leads=[],images=[],settings=null,users=[];
  const money=(n,c)=>{try{return new Intl.NumberFormat("en-US",{style:"currency",currency:c||"USD"}).format(Number(n)||0)}catch{return (Number(n)||0)+" "+(c||"")}};
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const id=()=>crypto.randomUUID();
@@ -22,13 +22,14 @@
   const {data:pr,error:pe}=await client.from("profiles").select("display_name,role,status").eq("id",user.id).maybeSingle();
   if(pe||!pr||!["owner","admin"].includes(pr.role)||pr.status!=="active"){await client.auth.signOut();throw new Error("This account does not have active admin permission.");}
   profile=pr;mode="live";$("#signed-in-as").textContent=(pr.display_name||user.email)+" · "+pr.role;
-  const [tr,br,sr]=await Promise.all([
+  const [tr,br,sr,lr]=await Promise.all([
    client.from("tours").select("*").order("start_date",{ascending:true}),
    client.from("bookings").select("*").order("created_at",{ascending:false}),
-   client.from("site_settings").select("*").eq("id",1).maybeSingle()
+   client.from("site_settings").select("*").eq("id",1).maybeSingle(),
+   client.from("leads").select("*").order("created_at",{ascending:false})
   ]);
-  if(tr.error)throw tr.error;if(br.error)throw br.error;if(sr.error)throw sr.error;
-  tours=tr.data||[];bookings=br.data||[];settings=sr.data||{id:1};showPanel();render();
+  if(tr.error)throw tr.error;if(br.error)throw br.error;if(sr.error)throw sr.error;if(lr.error)throw lr.error;
+  tours=tr.data||[];bookings=br.data||[];settings=sr.data||{id:1};leads=lr.data||[];showPanel();render();
  }
  function stats(){
   const values=[["Tours",tours.length],["Reservations",bookings.length],["Travellers",bookings.filter(b=>!["cancelled","refunded"].includes(b.status)).reduce((n,b)=>n+Number(b.seats||0),0)],["Past tours",tours.filter(dateEnd).length]];
@@ -40,8 +41,11 @@
  function renderBookings(){
   $("#booking-list").innerHTML=bookings.length?bookings.map(b=>{const t=tours.find(x=>x.id===b.tour_id);return '<article class="admin-tour"><div><b>'+esc(b.customer_name)+' · '+esc(t?.title||"Tour")+'</b><small>'+esc(b.customer_email)+' · '+b.seats+' traveller(s) · '+money(b.total_amount,b.currency)+' · '+new Date(b.created_at).toLocaleString()+'</small><small>'+esc(b.message||"No message")+' · '+esc(b.status)+' / '+esc(b.payment_status)+'</small></div><div class="user-actions"><button data-booking="'+b.id+'" data-status="confirmed">Confirm</button><button data-booking="'+b.id+'" data-status="cancelled">Cancel</button></div></article>'}).join(""):'<p class="empty-note">No reservations received yet.</p>';
  }
+ function renderLeads(){
+  $("#lead-list").innerHTML=leads.length?leads.map(l=>'<article class="admin-tour"><div><b>'+esc(l.customer_name)+'</b><small>'+esc(l.customer_email)+' · '+esc(l.destination||"No destination")+' · '+new Date(l.created_at).toLocaleString()+'</small><small>'+esc(l.message||"No message")+' · '+esc(l.status)+'</small></div><div class="user-actions"><button data-lead="'+l.id+'" data-lead-status="contacted">Mark contacted</button><button data-lead="'+l.id+'" data-lead-status="closed">Close</button></div></article>').join(""):"<p>No enquiries yet.</p>";
+ }
  function render(){
-  stats();renderTours();renderBookings();
+  stats();renderTours();renderBookings();renderLeads();
   const sf=$("#settings-form");if(sf&&settings)Object.entries(settings).forEach(([k,v])=>{if(sf.elements[k])sf.elements[k].value=v??""});
  }
  function resetForm(){
@@ -120,7 +124,7 @@
  });
  document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",async()=>{
   document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===btn));
-  ["tours","bookings","settings","users"].forEach(x=>$("#panel-"+x).hidden=x!==btn.dataset.tab);
+  ["tours","bookings","leads","settings","users"].forEach(x=>$("#panel-"+x).hidden=x!==btn.dataset.tab);
   if(btn.dataset.tab==="users")await loadUsers();
  }));
  async function loadUsers(){
@@ -132,6 +136,11 @@
   $("#user-list").innerHTML=users.map(u=>'<article class="user-row"><div><b>'+esc(u.email||u.display_name||"User")+'</b><small>'+esc(u.role)+' · '+esc(u.status)+' · Last login: '+(u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString():"Never")+'</small></div><div class="user-actions"><button data-user-action="revoke" data-user="'+u.id+'">Log out</button>'+(u.status==="suspended"?'<button data-user-action="activate" data-user="'+u.id+'">Reactivate</button>':'<button class="danger-btn" data-user-action="suspend" data-user="'+u.id+'">Suspend</button>')+'</div></article>').join("")||"<p>No accounts found.</p>";
   setStatus("#users-status",users.length+" account(s).");
  }
+ $("#lead-list").addEventListener("click",async e=>{
+  const lid=e.target.dataset.lead,status=e.target.dataset.leadStatus;if(!lid||!status||mode!=="live")return;
+  const {error}=await client.from("leads").update({status}).eq("id",lid);if(error){setStatus("#leads-status",error.message);return}
+  const {data}=await client.from("leads").select("*").order("created_at",{ascending:false});leads=data||[];renderLeads();setStatus("#leads-status","Enquiry updated.");
+ });
  $("#user-list").addEventListener("click",async e=>{
   const action=e.target.dataset.userAction,uid=e.target.dataset.user;if(!action||!uid)return;
   if(!confirm(action==="revoke"?"Log this user out of all active sessions?":action==="suspend"?"Suspend this user and block future sign-ins?":"Reactivate this user?"))return;
