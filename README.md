@@ -12,12 +12,13 @@ An independent responsive travel website project. This repository and its deploy
 - Secure sign-in for live admin, role-based database access and owner-only team access controls (list accounts, revoke sessions, suspend/reactivate accounts).
 - No-email client preview with sample data. Preview edits stay local and do not touch live records.
 
-## Live links
+## Target URLs (GitHub Pages activation required)
 - Website: https://mehdireisi.github.io/-roam-and-root/
 - Admin: https://mehdireisi.github.io/-roam-and-root/admin.html
 - Tours: https://mehdireisi.github.io/-roam-and-root/tours.html
 
 ## Important setup and limitations
+- GitHub Pages is not enabled on the repository yet. The workflow and site source are ready, but the owner must enable Pages once in repository Settings → Pages → Build and deployment → GitHub Actions; then rerun the workflow. Until then, the target URLs above are not live.
 - The first owner account still needs to be created and assigned the `owner` role in Supabase Auth/Database before live admin sign-in and user management can be used. The client preview works without email.
 - Payments are **not live**. Reservations are recorded as unpaid; connect the client's selected payment provider and webhook before accepting money.
 - Customer document uploads are disabled until private storage, access policy, retention and consent requirements are confirmed.
