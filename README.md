@@ -23,6 +23,7 @@ An independent responsive travel website project. This repository and its deploy
 - Payments are **not live**. Reservations are recorded as unpaid; connect the client's selected payment provider and webhook before accepting money.
 - Customer document uploads are disabled until private storage, access policy, retention and consent requirements are confirmed.
 - Email notifications/newsletter delivery are not configured.
+- Recovery sources are stored in `supabase/schema.sql` and `supabase/functions/owner-user-management/index.ts`; owner setup instructions are in `supabase/README.md`.
 - The database includes RLS policies. The public booking RPC is intentionally callable without sign-in so visitors can reserve; it validates input and locks the tour row before changing capacity. Review rate limiting/anti-bot protection before high-traffic launch.
 - Use only sample data until the owner account and production integrations are configured.
 
