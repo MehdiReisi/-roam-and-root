@@ -8,7 +8,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: roam-root-pages
+  group: roam-root-pages-final
   cancel-in-progress: true
 jobs:
   validate:
