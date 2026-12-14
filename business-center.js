@@ -29,7 +29,7 @@
  function ensureUI(){
   if($("#business-center"))return;
   const nav=$(".admin-tabs");
-  ["contacts","projects","tasks","invoices","expenses","assets","vendors","pages","translations","activity"].forEach(k=>{const b=document.createElement("button");b.type="button";b.dataset.businessTab=k;b.textContent=modules[k].label;nav.append(b)});
+  ["contacts","projects","tasks","invoices","invoiceItems","expenses","assets","vendors","pages","translations","activity"].forEach(k=>{const b=document.createElement("button");b.type="button";b.dataset.businessTab=k;b.textContent=modules[k].label;nav.append(b)});
   const sec=document.createElement("section");sec.id="business-center";sec.className="admin-panel";sec.hidden=true;
   sec.innerHTML='<div class="business-head"><div><span class="eyebrow green">BUSINESS OPERATIONS</span><h2 id="bc-title">Business workspace</h2><p id="bc-desc"></p></div><button class="btn btn-light" id="bc-refresh" type="button">Refresh data</button></div><div class="business-metrics" id="bc-metrics"></div><div class="business-grid"><form id="bc-form" class="admin-form"><h3 id="bc-form-title">New record</h3><div id="bc-fields"></div><div class="form-actions"><button class="btn btn-green" id="bc-save" type="submit">Save record</button><button class="btn btn-light" id="bc-reset" type="button">Clear</button></div><small class="form-status" id="bc-status" role="status"></small></form><div class="business-records"><div class="business-record-head"><h3 id="bc-list-title">Records</h3><input id="bc-search" type="search" placeholder="Search records"></div><div id="bc-list" class="admin-list"></div></div></div>';
   $("#admin-shell").insertBefore(sec,$("#security-note"));
@@ -51,7 +51,7 @@
   $("#bc-form").hidden=!!m.readonly;$("#bc-search").value="";setStatus("Loading…");
   if(preview){render(getLocal(k));setStatus("Preview only — records are local to this demo session.");return}
   if(!db){setStatus("Database connection unavailable.");return}
-  const {data,error}=await db.from(m.table).select("*").order(k==="activity"?"created_at":"created_at",{ascending:false}).limit(150);
+  const orderField=["pages","translations"].includes(k)?"updated_at":"created_at";\n  const {data,error}=await db.from(m.table).select("*").order(orderField,{ascending:false}).limit(150);
   if(error){setStatus(error.message);return}
   cache[k]=data||[];render(cache[k]);setStatus(cache[k].length+" record(s) loaded.");
  }
@@ -89,14 +89,14 @@
   const m=modules[current],rows=preview?getLocal(current):cache[current]||[];
   if(edit){const r=rows.find(x=>x.id===edit);if(!r)return;editing=edit;$("#bc-form-title").textContent="Edit record";for(const [name,,type] of m.fields){const el=$("#bc-form").elements[name];if(!el)continue;let v=r[name];if(name==="tags"&&Array.isArray(v))v=v.join(", ");if(name==="content"&&typeof v==="object")v=JSON.stringify(v,null,2);if(name==="is_published")v=String(!!v);el.value=v??""}setStatus("Editing selected record.");$("#bc-form").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(!confirm("Permanently delete this record?"))return;
-  try{if(preview){cache[current]=rows.filter(x=>x.id!==del)}else{const {error}=await db.from(m.table).delete().eq("id",del);if(error)throw error}await load(current);setStatus("Record deleted.")}catch(err){setStatus(err.message)}
+  try{if(preview){cache[current]=rows.filter(x=>x.id!==del)}else{const {error}=await db.from(m.table).delete().eq("id",del);if(error)throw error;await db.from("business_activity_log").insert({action:"delete",entity_type:m.table,entity_id:del,summary:"Deleted "+m.label+" record"});}await load(current);setStatus("Record deleted.")}catch(err){setStatus(err.message)}
  });
  $("#bc-search")?.addEventListener("input",()=>render(preview?getLocal(current):cache[current]||[]));
  $("#bc-refresh")?.addEventListener("click",()=>load(current));
  $("#bc-reset")?.addEventListener("click",()=>{editing=null;$("#bc-form").reset();$("#bc-form-title").textContent="Create "+modules[current].label.toLowerCase()+" record";setStatus("")});
  document.addEventListener("click",e=>{const tab=e.target.closest("[data-tab]");if(!tab)return;document.querySelectorAll("[data-business-tab]").forEach(b=>b.classList.remove("active"));$("#business-center").hidden=true});
  const originalPreview=document.getElementById("preview-button");
- originalPreview?.addEventListener("click",()=>{preview=true;cache.contacts=[{id:"demo-contact",full_name:"Jordan Taylor",email:"jordan@example.com",contact_type:"customer",status:"active",company:"Sample traveller"}];cache.projects=[{id:"demo-project",name:"Japan spring journey",status:"active",priority:"high",budget:3200,currency:"USD"}];cache.tasks=[{id:"demo-task",title:"Confirm hotel partners",status:"in_progress",priority:"normal"}];cache.invoices=[{id:"demo-invoice",invoice_number:"RR-2026-001",total:1250,currency:"USD",status:"sent"}];cache.expenses=[{id:"demo-expense",title:"Sample transport cost",amount:120,currency:"USD",category:"transport"}];cache.assets=[];cache.vendors=[];cache.pages=[];cache.translations=[];cache.activity=[];});
+ originalPreview?.addEventListener("click",()=>{preview=true;cache.contacts=[{id:"demo-contact",full_name:"Jordan Taylor",email:"jordan@example.com",contact_type:"customer",status:"active",company:"Sample traveller"}];cache.projects=[{id:"demo-project",name:"Japan spring journey",status:"active",priority:"high",budget:3200,currency:"USD"}];cache.tasks=[{id:"demo-task",title:"Confirm hotel partners",status:"in_progress",priority:"normal"}];cache.invoices=[{id:"demo-invoice",invoice_number:"RR-2026-001",total:1250,currency:"USD",status:"sent"}];cache.invoiceItems=[{id:"demo-line",invoice_id:"demo-invoice",description:"Guided tour package",quantity:1,unit_price:1250,line_total:1250}];cache.expenses=[{id:"demo-expense",title:"Sample transport cost",amount:120,currency:"USD",category:"transport"}];cache.assets=[];cache.vendors=[];cache.pages=[];cache.translations=[];cache.activity=[];});
  ensureUI();
  if($("#preview-button"))$("#preview-button").addEventListener("click",()=>{setTimeout(()=>{document.querySelector('[data-business-tab="contacts"]')?.click()},0)});
 })();
