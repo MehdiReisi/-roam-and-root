@@ -4,7 +4,7 @@ const primary=color(s.primary_color),accent=color(s.accent_color);
 if(primary)document.documentElement.style.setProperty("--green",primary);
 if(primary)document.documentElement.style.setProperty("--green-dark",primary);
 if(accent)document.documentElement.style.setProperty("--yellow",accent);
-if(s.site_name){document.querySelectorAll(".logo").forEach(a=>{if(!a.querySelector("img")){const small=a.querySelector("small");a.childNodes[0].textContent=s.site_name; if(small)small.textContent="TRAVEL & DISCOVER"}});if(!s.seo_title)document.title=s.site_name+" | Travel & Discover"}
+if(s.site_name&&!s.seo_title)document.title=s.site_name+" | Travel & Discover"
 if(s.site_logo_url){const logo=webUrl(s.site_logo_url);if(logo)document.querySelectorAll(".logo").forEach(a=>{const img=document.createElement("img");img.src=logo;img.alt=s.site_name||"Logo";img.style.cssText="max-width:160px;max-height:56px;object-fit:contain";a.replaceChildren(img)})}
 if(s.site_favicon_url){const fav=webUrl(s.site_favicon_url);if(fav){let link=document.querySelector('link[rel="icon"]');if(!link){link=document.createElement("link");link.rel="icon";document.head.append(link)}link.href=fav}}
 if(s.seo_title){document.title=s.seo_title;let m=document.querySelector('meta[name="title"]');if(!m){m=document.createElement("meta");m.name="title";document.head.append(m)}m.content=s.seo_title}
