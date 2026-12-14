@@ -1,34 +1,47 @@
-# Roam & Root — Travel Website
+# Roam & Root — Travel Website & Business Operations
 
-An independent responsive travel website project. This repository and its deployment are separate from KATANA Studio.
+Roam & Root is an independent travel-business website and management workspace. It is separate from KATANA Studio.
 
-## Included
-- Five public pages: Home, Destinations, Experiences, Travel Guide and About/Contact.
-- Live tour catalogue backed by Supabase.
-- Owner/admin dashboard for tour creation, editing, deletion, dates, duration, capacity, price, currency, category, visibility and image uploads.
-- Database-backed reservations with server-side seat checks and atomic capacity updates.
-- Customer enquiries saved to the database and managed in the dashboard.
-- Website contact details, written address and map settings.
-- Secure sign-in for live admin, role-based database access and owner-only team access controls (list accounts, revoke sessions, suspend/reactivate accounts).
-- No-email client preview with sample data. Preview edits stay local and do not touch live records.
+## Public website
+- Home, Tours, Destinations, Experiences, Travel Guide and About/Contact pages.
+- Supabase-backed tour catalogue, availability and reservation intake.
+- Enquiries stored in the CRM inbox.
+- Responsive layout and SEO metadata.
+
+## Admin and business operations
+- Secure Supabase Auth sign-in with owner/admin roles and RLS-protected data.
+- Tour catalogue CRUD, dates, duration, capacity, prices, currencies, categories, visibility and image upload.
+- Reservation management with server-side seat validation and atomic capacity updates.
+- Customer enquiry inbox.
+- CRM contacts: customers, leads, suppliers and partners.
+- Projects and budgets; tasks, priorities, deadlines and staff assignment.
+- Invoice registers and receivables; expense and operating-cost registers.
+- Supplier and partner directory.
+- Digital asset register with file metadata and links.
+- Website page/SEO content records and translation-key manager for 13 locales: fa, en, ja, ko, ar, hi, es, fr, ru, sv, zh, de, he.
+- Owner-only team access controls: list accounts, revoke sessions, suspend/reactivate accounts.
+- Local sample-data preview; preview changes do not touch production records.
+- Business operations schema migration: `supabase/migrations/20261214000000_business_operations_suite.sql`.
 
 ## Target URLs (GitHub Pages activation required)
 - Website: https://mehdireisi.github.io/-roam-and-root/
 - Admin: https://mehdireisi.github.io/-roam-and-root/admin.html
 - Tours: https://mehdireisi.github.io/-roam-and-root/tours.html
 
-## Important setup and limitations
-- GitHub Pages is not enabled on the repository yet. The workflow and site source are ready, but the owner must enable Pages once in repository Settings → Pages → Build and deployment → GitHub Actions; then rerun the workflow. Until then, the target URLs above are not live.
-- The first owner account still needs to be created and assigned the `owner` role in Supabase Auth/Database before live admin sign-in and user management can be used. The client preview works without email.
-- Payments are **not live**. Reservations are recorded as unpaid; connect the client's selected payment provider and webhook before accepting money.
-- Customer document uploads are disabled until private storage, access policy, retention and consent requirements are confirmed.
-- Email notifications/newsletter delivery are not configured.
-- Recovery sources are stored in `supabase/schema.sql` and `supabase/functions/owner-user-management/index.ts`; owner setup instructions are in `supabase/README.md`.
-- The database includes RLS policies. The public booking RPC is intentionally callable without sign-in so visitors can reserve; it validates input and locks the tour row before changing capacity. Review rate limiting/anti-bot protection before high-traffic launch.
-- Use only sample data until the owner account and production integrations are configured.
+## Production readiness and outstanding integrations
+- GitHub Pages must be enabled in repository Settings → Pages → Build and deployment → GitHub Actions. Until deployment succeeds, the target URLs are not confirmed live.
+- The first owner account still needs to be created and assigned the `owner` role in Supabase before live admin access and team controls can be used.
+- Payment processing is not live. Reservations are recorded as unpaid; a provider, server-side verification/webhook and refund flow must be configured before collecting money.
+- Customer document uploads are disabled until private storage, access policy, retention and consent requirements are configured.
+- The asset register currently stores metadata and URLs; a private asset-upload bucket and access controls remain to be connected.
+- Email notifications and newsletter delivery are not configured.
+- The CMS and translation manager store editable records; the public pages still need their complete content-rendering/localization layer before claiming that every page switches language dynamically.
+- Invoice records are available; invoice line-item editing, PDF generation, tax rules, payment reconciliation and accounting exports remain to be completed.
+- Add rate limiting and anti-bot protection to public forms before high-volume launch.
+- Use sample data until the owner account and production integrations are configured.
 
 ## Local development
 This is a static HTML/CSS/JavaScript project. The browser Supabase publishable key is public by design; authorization is enforced with RLS and server-side functions. Never commit a service-role key or private credentials.
 
 ## Recovery
-GitHub Actions validates JavaScript and local asset paths, deploys GitHub Pages, and stores a dated source archive artifact for 90 days. Keep the three snapshot branches in place as rollback points.
+GitHub Actions validates JavaScript and local asset paths, deploys GitHub Pages, and stores a dated source archive artifact for 90 days. Preserve the three snapshot branches as rollback points.
