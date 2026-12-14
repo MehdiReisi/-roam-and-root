@@ -51,7 +51,8 @@
   $("#bc-form").hidden=!!m.readonly;$("#bc-search").value="";setStatus("Loading…");
   if(preview){render(getLocal(k));setStatus("Preview only — records are local to this demo session.");return}
   if(!db){setStatus("Database connection unavailable.");return}
-  const orderField=["pages","translations"].includes(k)?"updated_at":"created_at";\n  const {data,error}=await db.from(m.table).select("*").order(orderField,{ascending:false}).limit(150);
+  const orderField=["pages","translations"].includes(k)?"updated_at":"created_at";
+  const {data,error}=await db.from(m.table).select("*").order(orderField,{ascending:false}).limit(150);
   if(error){setStatus(error.message);return}
   cache[k]=data||[];render(cache[k]);setStatus(cache[k].length+" record(s) loaded.");
  }
