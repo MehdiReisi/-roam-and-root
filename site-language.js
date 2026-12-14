@@ -17,12 +17,12 @@
  };
  const cfg=window.ROAM_ROOT_CONFIG||{},db=window.supabase?.createClient&&cfg.supabaseUrl&&cfg.supabaseKey?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey):null;
  const get=()=>localStorage.getItem("roam-root-language")||"en";
- const keyFor=a=>{const h=(a.getAttribute("href")||"").toLowerCase();if(h.includes("destinations"))return 2;if(h.includes("experiences"))return 3;if(h.includes("journal"))return 4;if(h.includes("about")||h.includes("#contact"))return 5;if(h.includes("tours"))return 1;return 0};
+ const keyFor=a=>{const h=(a.getAttribute("href")||"").toLowerCase();if(h.includes("admin"))return null;if(h.includes("destinations"))return 2;if(h.includes("experiences"))return 3;if(h.includes("journal"))return 4;if(h.includes("about")||h.includes("#contact"))return 5;if(h.includes("tours"))return 1;return 0};
  async function apply(code){
   const lang=locales.some(x=>x[0]===code)?code:"en";document.documentElement.lang=lang;document.documentElement.dir=["fa","ar","he"].includes(lang)?"rtl":"ltr";
   const labels=nav[lang]||nav.en;
-  document.querySelectorAll(".navlinks a").forEach(a=>{const i=keyFor(a);if(a.textContent.trim())a.textContent=labels[i]});
-  const cta=document.querySelector(".nav-cta");if(cta)cta.textContent=labels[6]+" ↗";
+  document.querySelectorAll(".navlinks a").forEach(a=>{const i=keyFor(a);if(i!==null&&a.textContent.trim()){a.dataset.i18n=["nav.home","nav.tours","nav.destinations","nav.experiences","nav.guide","nav.contact"][i];a.textContent=labels[i]}});
+  const cta=document.querySelector(".nav-cta");if(cta){cta.dataset.i18n="nav.book";cta.textContent=labels[6]+" ↗"}
   let map={};if(db){const {data}=await db.from("site_translations").select("translation_key,translated_value").eq("language_code",lang).limit(1000);(data||[]).forEach(x=>map[x.translation_key]=x.translated_value)}
   document.querySelectorAll("[data-i18n]").forEach(el=>{const v=map[el.dataset.i18n];if(v)el.textContent=v});
   const sel=document.querySelector("#site-language-select");if(sel)sel.value=lang;
