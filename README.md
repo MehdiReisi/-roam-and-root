@@ -18,7 +18,7 @@ Roam & Root is an independent travel-business website and management workspace. 
 - Invoice registers and receivables; expense and operating-cost registers.
 - Supplier and partner directory.
 - Digital asset register with file metadata and links.
-- Website page/SEO content records and translation-key manager for 13 locales: fa, en, ja, ko, ar, hi, es, fr, ru, sv, zh, de, he.
+- 13-language selector across the site (fa, en, ja, ko, ar, hi, es, fr, ru, sv, zh, de, he), seeded navigation translations and a database-backed translation-key manager. Full translation of every static page and all admin screens is still a separate localization pass.\n- Editable business identity, logo/favicon URLs, primary/accent colours, default language, SEO title/description, contact channels and map settings.\n- CMS page records and SEO metadata; public-page rendering from those records still needs completion.
 - Owner-only team access controls: list accounts, revoke sessions, suspend/reactivate accounts.
 - Local sample-data preview; preview changes do not touch production records.
 - Business operations schema migration: `supabase/migrations/20261214000000_business_operations_suite.sql`.
@@ -35,7 +35,7 @@ Roam & Root is an independent travel-business website and management workspace. 
 - Customer document uploads are disabled until private storage, access policy, retention and consent requirements are configured.
 - The asset register currently stores metadata and URLs; a private asset-upload bucket and access controls remain to be connected.
 - Email notifications and newsletter delivery are not configured.
-- The CMS and translation manager store editable records; the public pages still need their complete content-rendering/localization layer before claiming that every page switches language dynamically.
+- The CMS and translation manager store editable records; public-page rendering from all CMS records and full static-content translation are not yet complete.
 - Invoice records are available; invoice line-item editing, PDF generation, tax rules, payment reconciliation and accounting exports remain to be completed.
 - Add rate limiting and anti-bot protection to public forms before high-volume launch.
 - Use sample data until the owner account and production integrations are configured.
