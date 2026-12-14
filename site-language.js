@@ -36,5 +36,5 @@
   wrap.append(select);navEl.append(wrap);
   const st=document.createElement("style");st.textContent='.site-language-control select{border:1px solid #dce1dc;border-radius:8px;padding:8px 9px;background:#fff;color:inherit;font:inherit;max-width:120px}.site-language-control{display:inline-flex;align-items:center;margin-inline-start:8px}@media(max-width:760px){.site-language-control{margin:8px 0}}';document.head.append(st);
  }
- mount();apply(get());
+ mount();if(localStorage.getItem("roam-root-language"))apply(get());else if(db)db.from("site_settings").select("default_language").eq("id",1).maybeSingle().then(({data})=>apply(data?.default_language||"en"));else apply("en");
 })();
